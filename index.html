@@ -1,338 +1,440 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BharatNet QC Portal — Item-Wise Audit & Re-Survey</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>BharatNet Pre-Survey Form (CSC VLE)</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #0f172a; }
-    .topbar { background: #1e1b4b; color: #fff; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .container { max-width: 1420px; margin: 18px auto; padding: 0 14px 40px; }
-    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-light { background: #fff; color: #1e1b4b; }
+    .topbar { background: #1e1b4b; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .container { max-width: 980px; margin: 20px auto; padding: 0 14px 48px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; border: 1px solid #cbd5e1; }
+    .card-rej { border: 2px solid #e11d48; background: #fff1f2; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    .btn { border: none; border-radius: 8px; padding: 10px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-success { background: #059669; color: #fff; }
     .btn-danger { background: #e11d48; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
     .btn-dark { background: #0f172a; color: #fff; }
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .filters select, .filters input { padding: 9px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-size: 13.5px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: #fff; border-radius: 12px; padding: 14px; border: 1px solid #e2e8f0; border-bottom: 4px solid #2563eb; cursor: pointer; }
-    .kpi.red { border-bottom-color: #e11d48; }
-    .kpi.green { border-bottom-color: #059669; }
-    .kpi.amber { border-bottom-color: #d97706; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab { padding: 9px 14px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .tab.active { background: #1e1b4b; color: #fff; border-color: #1e1b4b; }
-    .card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
-    .wrap { overflow-x: auto; max-height: 68vh; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #f8fafc; padding: 10px 12px; text-align: left; border-bottom: 1.5px solid #e2e8f0; position: sticky; top: 0; z-index: 2; }
-    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-block; }
-    .b-ok { background: #dcfce7; color: #065f46; }
-    .b-no { background: #ffe4e6; color: #be123c; }
-    .b-pend { background: #fef3c7; color: #92400e; }
+    .item-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #f8fafc; }
+    .rej-box { border: 1.5px solid #fda4af; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; }
+    .preview { width: 220px; height: 145px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid #94a3b8; display: none; }
     .hidden { display: none !important; }
-    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
-    .modal-box { background: #fff; width: 100%; max-width: 1040px; max-height: 92vh; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .modal-head { background: #1e1b4b; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-    .modal-body { padding: 18px; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
-    .box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px; background: #f8fafc; }
-    .box.rej-box { border-color: #fb7185; background: #fff1f2; }
-    .box img { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-top: 6px; background: #e2e8f0; }
-    .cmt-input { width: 100%; margin-top: 7px; padding: 7px 9px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12.5px; }
+    .notice { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 8px; }
+    .cam-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .cam-box { background: #0f172a; color: #fff; width: 100%; max-width: 560px; border-radius: 14px; padding: 14px; border: 1px solid #334155; }
+    video { width: 100%; max-height: 62vh; border-radius: 10px; background: #000; object-fit: cover; }
   </style>
 </head>
 <body>
 <div class="topbar">
   <div>
-    <h2 style="margin:0;font-size:19px;">📋 BharatNet QC Portal</h2>
-    <div style="font-size:12px;color:#c7d2fe;">Parameter-Wise QC • Only Rejected Parameter Re-Survey • Additional Comment</div>
+    <h2 style="margin:0;font-size:19px;">📡 BharatNet Pre-Survey Portal</h2>
+    <div style="font-size:12px;color:#c7d2fe;">Live Camera Only • Rejected Parameter Re-Survey • Additional Comment</div>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="photo-qc.html" class="btn btn-success">📸 Photo QC Page</a>
-    <button type="button" class="btn btn-dark" onclick="exportCsv()">⬇️ Export CSV</button>
-    <button type="button" class="btn btn-light" onclick="loadData()">🔄 Sync Now</button>
-  </div>
+  <div id="gpsBadge" style="font-size:12px;background:rgba(255,255,255,0.15);padding:6px 12px;border-radius:20px;">📍 Fetching GPS...</div>
 </div>
 
 <div class="container">
-  <div class="filters">
-    <select id="fDist" onchange="renderAll()"><option value="">All Districts</option></select>
-    <input id="fSearch" oninput="renderAll()" placeholder="Search GP / Block / CSC ID..." style="min-width:250px;">
+  <div class="card">
+    <h3 style="margin:0 0 10px;">1. VLE Verification</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input type="text" id="cscId" placeholder="Enter 12-digit CSC ID" style="max-width:280px;">
+      <button type="button" class="btn btn-primary" onclick="verifyCsc()">Verify CSC ID</button>
+    </div>
+    <div id="verifyMsg" class="notice hidden"></div>
   </div>
 
-  <div class="kpi-grid">
-    <div class="kpi" onclick="setTab('district')"><div style="font-size:11px;font-weight:800;color:#64748b;">TOTAL GPs</div><div id="kTotal" style="font-size:24px;font-weight:800;">0</div></div>
-    <div class="kpi green" onclick="setTab('surveys')"><div style="font-size:11px;font-weight:800;color:#64748b;">SUBMITTED</div><div id="kSub" style="font-size:24px;font-weight:800;">0</div></div>
-    <div class="kpi amber" onclick="setTab('pending')"><div style="font-size:11px;font-weight:800;color:#64748b;">PENDING GPs</div><div id="kPend" style="font-size:24px;font-weight:800;">0</div></div>
-    <div class="kpi red" onclick="setTab('rejected')"><div style="font-size:11px;font-weight:800;color:#64748b;">REJECTED QUEUE</div><div id="kRej" style="font-size:24px;font-weight:800;">0</div></div>
+  <!-- Rejected Parameters Re-Survey Section (Sirf usi VLE ko usi parameter ka dikhega) -->
+  <div id="rejectedCard" class="card card-rej hidden">
+    <h3 style="margin:0 0 10px;color:#9f1239;">❌ Rejected Parameters — Dubara Survey Karein</h3>
+    <div id="rejectedContainer"></div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" id="t_district" onclick="setTab('district')">🗺️ District Summary</button>
-    <button class="tab" id="t_surveys" onclick="setTab('surveys')">📋 Submitted Surveys</button>
-    <button class="tab" id="t_rejected" onclick="setTab('rejected')">❌ Rejected Parameter Re-Survey</button>
-    <button class="tab" id="t_pending" onclick="setTab('pending')">⏳ Pending GPs</button>
-  </div>
+  <form id="surveyForm" class="hidden" onsubmit="submitSurvey(event)">
+    <div class="card">
+      <h3 style="margin:0 0 10px;">2. GP & VLE Details</h3>
+      <div class="grid2">
+        <div><label>VLE Name</label><input id="vleName" readonly></div>
+        <div><label>Mobile</label><input id="mobileNumber" required></div>
+        <div><label>Email</label><input id="emailId" type="email"></div>
+        <div><label>District</label><select id="districtName" onchange="onDistrictChange()" required></select></div>
+        <div><label>Block</label><select id="blockName" onchange="onBlockChange()" required></select></div>
+        <div><label>Gram Panchayat</label><select id="gpName" onchange="onGpChange()" required></select></div>
+      </div>
+      <div id="hoInfo" class="notice hidden"></div>
+    </div>
 
-  <div id="v_district" class="card"><div class="wrap"><table><thead><tr><th>District</th><th>Total</th><th>Submitted</th><th>Pending</th><th>Completion</th><th>Rejected Items</th></tr></thead><tbody id="tbDistrict"></tbody></table></div></div>
-  <div id="v_surveys" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / Block</th><th>GP</th><th>CSC ID</th><th>HO AP / FTTH</th><th>Rejected Items</th><th>Action</th></tr></thead><tbody id="tbSurveys"></tbody></table></div></div>
-  <div id="v_rejected" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / GP</th><th>CSC ID</th><th>Rejected Parameter(s)</th><th>Action</th></tr></thead><tbody id="tbRejected"></tbody></table></div></div>
-  <div id="v_pending" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District</th><th>Block</th><th>GP</th><th>Mapped VLE</th></tr></thead><tbody id="tbPending"></tbody></table></div></div>
+    <div class="card" id="gponCard">
+      <h3 style="margin:0 0 10px;">3. GPON Equipment Survey (Separate)</h3>
+      <div id="gponContainer"></div>
+    </div>
+
+    <div class="card" id="apCard">
+      <h3 style="margin:0 0 10px;">4. Access Point Equipment Survey (Pole, AP, Solar, IP65 BOX, CCU, Battery)</h3>
+      <div id="apContainer"></div>
+    </div>
+
+    <div class="card" id="ftthCard">
+      <h3 style="margin:0 0 10px;">5. FTTH Subscribers Survey (1–5)</h3>
+      <div id="ftthContainer"></div>
+    </div>
+
+    <button type="submit" class="btn btn-success" id="submitBtn" style="width:100%;padding:14px;font-size:16px;">✅ Submit Pre-Survey</button>
+  </form>
 </div>
 
-<div id="modal" class="modal hidden">
-  <div class="modal-box">
-    <div class="modal-head"><strong id="mTitle">QC Audit</strong><button type="button" class="btn btn-light" onclick="closeModal()">✕</button></div>
-    <div class="modal-body" id="mBody"></div>
+<div id="camModal" class="cam-modal hidden">
+  <div class="cam-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="camTitle">Live Camera Capture</strong>
+      <button type="button" class="btn btn-warn" onclick="closeCamera()">✕ Cancel</button>
+    </div>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="captureFrame()">📸 Capture Live Photo</button>
+    </div>
+    <div id="camErr" style="color:#fda4af;font-size:12.5px;margin-top:8px;"></div>
   </div>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw0JETvro-L-dN_eUDyuUQavxOA7lr4WtIhqjZbzpXbVH3kN73Gc8-0MX37gVz89F2Hag/exec";
-  let masters = [], responses = [], vleMap = {}, surveys = [], rejectedQueue = [], pendingList = [];
 
-  const ITEMS = [
-    { label: "GPON",     s: "GPON Status",     p: "GPON Photo Link",     r: "GPON Reason",     qc: "GPON Photo QC",     cmt: "GPON Re-Survey Comment" },
-    { label: "AP Pole",  s: "AP Pole Status",  p: "AP Pole Photo Link",  r: "AP Pole Reason",  qc: "AP Pole Photo QC",  cmt: "AP Pole Re-Survey Comment" },
-    { label: "AP",       s: "AP Status",       p: "AP Photo Link",       r: "AP Reason",       qc: "AP Photo QC",       cmt: "AP Re-Survey Comment" },
-    { label: "Solar",    s: "Solar Status",    p: "Solar Photo Link",    r: "Solar Reason",    qc: "Solar Photo QC",    cmt: "Solar Re-Survey Comment" },
-    { label: "IP65 BOX", s: "IP65 BOX Status", p: "IP65 BOX Photo Link", r: "IP65 BOX Reason", qc: "IP65 BOX Photo QC", cmt: "IP65 BOX Re-Survey Comment" },
-    { label: "CCU",      s: "CCU Status",      p: "CCU Photo Link",      r: "CCU Reason",      qc: "CCU Photo QC",      cmt: "CCU Re-Survey Comment" },
-    { label: "Battery",  s: "Battery Status",  p: "Battery Photo Link",  r: "Battery Reason",  qc: "Battery Photo QC",  cmt: "Battery Re-Survey Comment" },
-    { label: "Sub 1",    s: "Sub 1 Status",    p: "Sub 1 Photo Link",    r: "Sub 1 Reason",    qc: "Sub 1 Photo QC",    cmt: "Sub 1 Re-Survey Comment" },
-    { label: "Sub 2",    s: "Sub 2 Status",    p: "Sub 2 Photo Link",    r: "Sub 2 Reason",    qc: "Sub 2 Photo QC",    cmt: "Sub 2 Re-Survey Comment" },
-    { label: "Sub 3",    s: "Sub 3 Status",    p: "Sub 3 Photo Link",    r: "Sub 3 Reason",    qc: "Sub 3 Photo QC",    cmt: "Sub 3 Re-Survey Comment" },
-    { label: "Sub 4",    s: "Sub 4 Status",    p: "Sub 4 Photo Link",    r: "Sub 4 Reason",    qc: "Sub 4 Photo QC",    cmt: "Sub 4 Re-Survey Comment" },
-    { label: "Sub 5",    s: "Sub 5 Status",    p: "Sub 5 Photo Link",    r: "Sub 5 Reason",    qc: "Sub 5 Photo QC",    cmt: "Sub 5 Re-Survey Comment" }
+  const REASONS_9 = [
+    "Equipment Missing (उपकरण गायब है)",
+    "Equipment Stolen (उपकरण चोरी हो गया है)",
+    "Equipment Damaged / Faulty (उपकरण क्षतिग्रस्त/खराब है)",
+    "Equipment Removed During Renovation (मरम्मत/नवीनीकरण के दौरान उपकरण हटाया गया है)",
+    "Not Provided (उपलब्ध नहीं कराया गया है)",
+    "Power / Electricity Not Available (बिजली उपलब्ध नहीं है)",
+    "Building Locked / Access Denied (भवन बंद है / प्रवेश की अनुमति नहीं है)",
+    "Under Construction / Shifting (निर्माण या स्थानांतरण प्रक्रिया में है)",
+    "Other (अन्य कारण)"
   ];
 
+  const GPON_ITEMS = [{ key: "gpon", label: "GPON Equipment" }];
+  const AP_ITEMS = [
+    { key: "apPole",  label: "AP Pole" },
+    { key: "ap",      label: "Access Point Device" },
+    { key: "solar",   label: "Solar Panel" },
+    { key: "ip65",    label: "IP65 BOX" },
+    { key: "ccu",     label: "CCU Unit" },
+    { key: "battery", label: "Battery Bank" }
+  ];
+
+  let masters = [], mappings = [];
+  let currentGpMeta = { districtCode: "", blockCode: "", gpCode: "", hoApStatus: "", hoFtthStatus: "" };
+  let gps = { lat: "", lng: "" };
+  const photos = {};
+  let activeCamKey = null, activeCamLabel = "", camStream = null;
+
   const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
-  const getVal = (r, k) => {
-    const t = norm(k);
-    for (let x in r) if (norm(x) === t) return r[x];
+  const cleanCode = v => { const s = String(v || "").trim(); return s.endsWith(".0") ? s.slice(0, -2) : s; };
+  const getField = (obj, names) => {
+    const keys = Object.keys(obj || {});
+    for (const n of names) {
+      const f = keys.find(k => norm(k) === norm(n));
+      if (f && obj[f] !== undefined && obj[f] !== null) return String(obj[f]).trim();
+    }
     return "";
   };
-  const thumb = u => {
-    if (!u) return "";
-    const m = String(u).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(u).match(/id=([a-zA-Z0-9_-]+)/);
-    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : u;
+
+  window.onload = () => {
+    fetchGps();
+    document.getElementById("gponContainer").innerHTML = GPON_ITEMS.map(itemHtml).join("");
+    document.getElementById("apContainer").innerHTML = AP_ITEMS.map(itemHtml).join("");
+    renderFtthUI();
+    fetchMasters();
   };
 
-  window.onload = loadData;
-
-  async function loadData() {
-    const res = await fetch(API_URL + "?action=getQcDashboard");
-    const d = await res.json();
-    masters = d.masters || [];
-    responses = d.responses || [];
-    vleMap = d.vleMap || {};
-
-    const subKeys = new Set();
-    surveys = [];
-    rejectedQueue = [];
-
-    responses.forEach(r => {
-      const csc = String(getVal(r, "CSC ID") || "").replace(/[^0-9]/g, "").trim();
-      const dist = String(getVal(r, "District Name") || "").trim();
-      const blk  = String(getVal(r, "Block Name") || "").trim();
-      const gp   = String(getVal(r, "GP Name") || "").trim();
-      if (!csc || !dist || !gp) return;
-
-      subKeys.add(`${norm(dist)}|${norm(blk)}|${norm(gp)}`);
-      const rejItems = ITEMS.filter(it => norm(getVal(r, it.qc)) === "rejected");
-      const rec = {
-        rowNum: r._rowNum, dist, blk, gp, csc,
-        hoAp: getVal(r, "HO AP Status") || "-",
-        hoFt: getVal(r, "HO FTTH Status") || "-",
-        rejItems, raw: r
-      };
-      surveys.push(rec);
-      if (rejItems.length > 0) rejectedQueue.push(rec);
-    });
-
-    pendingList = masters.filter(m => {
-      const d = getVal(m, "DISTRICT"), b = getVal(m, "BLOCK"), g = getVal(m, "GRAMPANCHAYAT NAME");
-      return d && g && !subKeys.has(`${norm(d)}|${norm(b)}|${norm(g)}`);
-    });
-
-    const dists = [...new Set(masters.map(m => String(getVal(m, "DISTRICT") || "").trim()).filter(Boolean))].sort();
-    const curDist = document.getElementById("fDist").value;
-    document.getElementById("fDist").innerHTML = '<option value="">All Districts</option>' + dists.map(x => `<option value="${x}" ${x===curDist?'selected':''}>${x}</option>`).join("");
-    renderAll();
+  function reasonOptionsHtml() {
+    return `<option value="">-- Reason चुनें --</option>` + REASONS_9.map(r => `<option value="${r}">${r}</option>`).join("");
   }
 
-  function setTab(t) {
-    ["district", "surveys", "rejected", "pending"].forEach(x => {
-      document.getElementById("v_" + x).classList.toggle("hidden", x !== t);
-      document.getElementById("t_" + x).classList.toggle("active", x === t);
-    });
-  }
-
-  function renderAll() {
-    const fd = norm(document.getElementById("fDist").value);
-    const fq = norm(document.getElementById("fSearch").value);
-    const match = (d, b, g, c) => (!fd || norm(d) === fd) && (!fq || `${d} ${b} ${g} ${c}`.toLowerCase().includes(fq));
-
-    const fSur = surveys.filter(s => match(s.dist, s.blk, s.gp, s.csc));
-    const fRej = rejectedQueue.filter(s => match(s.dist, s.blk, s.gp, s.csc));
-    const fPen = pendingList.filter(m => match(getVal(m, "DISTRICT"), getVal(m, "BLOCK"), getVal(m, "GRAMPANCHAYAT NAME"), ""));
-
-    document.getElementById("kTotal").innerText = fSur.length + fPen.length;
-    document.getElementById("kSub").innerText = fSur.length;
-    document.getElementById("kPend").innerText = fPen.length;
-    document.getElementById("kRej").innerText = fRej.length;
-
-    const dMap = {};
-    masters.forEach(m => {
-      const d = String(getVal(m, "DISTRICT") || "").trim();
-      if (!d || (fd && norm(d) !== fd)) return;
-      if (!dMap[d]) dMap[d] = { total: 0, sub: 0, rej: 0 };
-      dMap[d].total++;
-    });
-    surveys.forEach(s => {
-      if (!dMap[s.dist]) return;
-      dMap[s.dist].sub++;
-      dMap[s.dist].rej += s.rejItems.length;
-    });
-
-    document.getElementById("tbDistrict").innerHTML = Object.entries(dMap).map(([d, v]) => {
-      const pct = v.total ? ((v.sub / v.total) * 100).toFixed(1) + "%" : "0.0%";
-      return `<tr><td><strong>${d}</strong></td><td>${v.total}</td><td>${v.sub}</td><td>${v.total - v.sub}</td><td>${pct}</td><td><span class="badge ${v.rej ? 'b-no' : 'b-ok'}">${v.rej}</span></td></tr>`;
-    }).join("");
-
-    document.getElementById("tbSurveys").innerHTML = fSur.map((s, i) =>
-      `<tr><td>${i+1}</td><td>${s.dist} / ${s.blk}</td><td><strong>${s.gp}</strong></td><td>${s.csc}</td><td>AP:${s.hoAp} | FTTH:${s.hoFt}</td><td>${s.rejItems.length ? `<span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span>` : `<span class="badge b-ok">All OK</span>`}</td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">Inspect</button></td></tr>`
-    ).join("");
-
-    document.getElementById("tbRejected").innerHTML = fRej.map((s, i) =>
-      `<tr><td>${i+1}</td><td>${s.dist} → <strong>${s.gp}</strong></td><td>${s.csc}</td><td><span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span></td><td><button type="button" class="btn btn-danger" onclick="openResubmit(${s.rowNum})">Re-Survey Rejected Only</button></td></tr>`
-    ).join("");
-
-    document.getElementById("tbPending").innerHTML = fPen.map((m, i) => {
-      const d = getVal(m, "DISTRICT"), b = getVal(m, "BLOCK"), g = getVal(m, "GRAMPANCHAYAT NAME");
-      const v = vleMap[`${norm(d)}|${norm(b)}|${norm(g)}`];
-      return `<tr><td>${i+1}</td><td>${d}</td><td>${b}</td><td>${g}</td><td>${v ? `<span class="badge b-ok">${v.cscId}</span>` : `<span class="badge b-no">Not Mapped</span>`}</td></tr>`;
-    }).join("");
-  }
-
-  function openInspect(rowNum) {
-    const s = surveys.find(x => x.rowNum === rowNum);
-    if (!s) return;
-    document.getElementById("mTitle").innerText = `Parameter QC: ${s.gp} (${s.dist} / ${s.blk}) — CSC ${s.csc}`;
-
-    const cards = ITEMS.map(it => {
-      const st = String(getVal(s.raw, it.s) || "").toUpperCase();
-      if (!st || st === "-") return "";
-      const url = getVal(s.raw, it.p);
-      const reason = getVal(s.raw, it.r);
-      const qc = String(getVal(s.raw, it.qc) || "Pending").trim();
-      const cmt = String(getVal(s.raw, it.cmt) || "").trim();
-      return `<div class="box ${qc === 'Rejected' ? 'rej-box' : ''}">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${it.label}</strong><span class="badge ${st==='YES'?'b-ok':'b-no'}">${st}</span></div>
-        ${st === "YES"
-          ? (url ? `<a href="${url}" target="_blank"><img src="${thumb(url)}"></a>` : `<div style="font-size:12px;color:#64748b;margin-top:8px;">No Photo Link</div>`)
-          : `<div style="font-size:12px;color:#991b1b;margin-top:8px;">Reason: ${reason || "-"}</div>`}
-        <select class="qcSel" data-col="${it.qc}" style="width:100%;margin-top:8px;padding:7px;border-radius:6px;">
-          <option ${qc==="Pending"?"selected":""}>Pending</option>
-          <option ${qc==="Approved"?"selected":""}>Approved</option>
-          <option ${qc==="Rejected"?"selected":""}>Rejected</option>
-        </select>
-        <input class="cmt-input qcCmt" data-col="${it.cmt}" value="${cmt.replace(/"/g, '&quot;')}" placeholder="Additional comment (optional / if Rejected)...">
+  function itemHtml(it) {
+    return `
+      <div class="item-box" id="box_${it.key}">
+        <strong>${it.label}</strong>
+        <div class="grid2" style="margin-top:8px;">
+          <div>
+            <label>Status</label>
+            <select id="${it.key}Status" onchange="toggleItemMode('${it.key}')">
+              <option value="">Select</option>
+              <option value="YES">YES (Live Camera Only)</option>
+              <option value="NO">NO (Select Reason)</option>
+            </select>
+          </div>
+          <div id="${it.key}PhotoWrap" class="hidden">
+            <label>Live Camera Photo</label>
+            <button type="button" class="btn btn-dark" onclick="openCamera('${it.key}', '${it.label}')">📷 Open Live Camera</button>
+            <div id="${it.key}PhotoStatus" style="font-size:12px;color:#059669;font-weight:700;margin-top:6px;"></div>
+            <img id="${it.key}Preview" class="preview">
+          </div>
+          <div id="${it.key}ReasonWrap" class="hidden">
+            <label>Reason (9 Standard Options)</label>
+            <select id="${it.key}ReasonSelect" onchange="toggleOtherReason('${it.key}')">${reasonOptionsHtml()}</select>
+            <input id="${it.key}ReasonOther" class="hidden" style="margin-top:6px;" placeholder="अन्य कारण लिखें...">
+          </div>
+        </div>
       </div>`;
-    }).filter(Boolean).join("");
-
-    document.getElementById("mBody").innerHTML = `
-      <div class="grid">${cards || "<p>No active equipment items.</p>"}</div>
-      <div style="margin-top:14px;">
-        <button type="button" class="btn btn-success" style="width:100%;padding:12px;justify-content:center;" onclick="saveItemQc(${rowNum})">💾 Save Parameter-Wise QC & Comments</button>
-      </div>`;
-    document.getElementById("modal").classList.remove("hidden");
   }
 
-  async function saveItemQc(rowNum) {
-    const itemQcMap = {};
-    const itemCommentMap = {};
-    document.querySelectorAll(".qcSel").forEach(el => itemQcMap[el.dataset.col] = el.value);
-    document.querySelectorAll(".qcCmt").forEach(el => itemCommentMap[el.dataset.col] = el.value.trim());
-
-    await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "savePhotoQcRow", rowNum, itemQcMap, itemCommentMap })
-    });
-    closeModal();
-    loadData();
+  function renderFtthUI() {
+    document.getElementById("ftthContainer").innerHTML = [1,2,3,4,5].map(i => `
+      <div class="item-box" id="box_sub${i}">
+        <strong>Subscriber #${i}</strong>
+        <div class="grid2" style="margin-top:8px;">
+          <div><label>ID</label><input id="sub${i}Id" readonly></div>
+          <div><label>Organisation</label><input id="sub${i}Org" readonly></div>
+          <div>
+            <label>Status</label>
+            <select id="sub${i}Status" onchange="toggleItemMode('sub${i}')">
+              <option value="">Select</option>
+              <option value="YES">YES (Live Camera Only)</option>
+              <option value="NO">NO (Select Reason)</option>
+            </select>
+          </div>
+          <div id="sub${i}PhotoWrap" class="hidden">
+            <label>Live Camera Photo</label>
+            <button type="button" class="btn btn-dark" onclick="openCamera('sub${i}', 'FTTH Sub ${i}')">📷 Open Live Camera</button>
+            <div id="sub${i}PhotoStatus" style="font-size:12px;color:#059669;font-weight:700;margin-top:6px;"></div>
+            <img id="sub${i}Preview" class="preview">
+          </div>
+          <div id="sub${i}ReasonWrap" class="hidden">
+            <label>Reason (9 Standard Options)</label>
+            <select id="sub${i}ReasonSelect" onchange="toggleOtherReason('sub${i}')">${reasonOptionsHtml()}</select>
+            <input id="sub${i}ReasonOther" class="hidden" style="margin-top:6px;" placeholder="अन्य कारण लिखें...">
+          </div>
+        </div>
+      </div>`).join("");
   }
 
-  function openResubmit(rowNum) {
-    const s = rejectedQueue.find(x => x.rowNum === rowNum);
-    if (!s) return;
-    document.getElementById("mTitle").innerText = `Re-Survey Rejected Parameter(s): ${s.gp}`;
-    window._reuploadMap = {};
-    const cards = s.rejItems.map(it => {
-      const prevCmt = String(getVal(s.raw, it.cmt) || "").trim();
-      const safeId = it.label.replace(/\s+/g, "_");
-      return `<div class="box rej-box">
-        <strong>${it.label} (Rejected)</strong>
-        ${prevCmt ? `<div style="font-size:12px;color:#9f1239;margin-top:4px;">Prev Comment: ${prevCmt}</div>` : ""}
-        <input type="file" accept="image/*" capture="environment" onchange="stageReupload(event, '${it.label}')" style="margin-top:8px;">
-        <div id="re_st_${safeId}" style="font-size:12px;color:#059669;margin-top:5px;"></div>
-        <input class="cmt-input reCmt" data-label="${it.label}" placeholder="Additional comment for re-survey...">
+  function renderRejectedTasks(tasks) {
+    const card = document.getElementById("rejectedCard");
+    if (!tasks || !tasks.length) { card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    document.getElementById("rejectedContainer").innerHTML = tasks.map((t, idx) => {
+      const k = `rej_${idx}`;
+      return `
+      <div class="rej-box" id="wrap_${k}">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <strong>${t.gpName} (${t.district} / ${t.block}) — <span style="color:#be123c;">${t.label}</span></strong>
+          <span style="font-size:12px;background:#ffe4e6;color:#9f1239;padding:3px 8px;border-radius:6px;font-weight:700;">QC Rejected</span>
+        </div>
+        ${t.qcComment ? `<div style="font-size:12.5px;color:#9f1239;margin-top:6px;"><strong>QC Comment:</strong> ${t.qcComment}</div>` : ""}
+        <div class="grid2" style="margin-top:10px;">
+          <div>
+            <label>Status</label>
+            <select id="${k}Status" onchange="toggleItemMode('${k}')">
+              <option value="">Select</option>
+              <option value="YES">YES (Live Camera)</option>
+              <option value="NO">NO (Select Reason)</option>
+            </select>
+          </div>
+          <div id="${k}PhotoWrap" class="hidden">
+            <label>Live Camera Photo</label>
+            <button type="button" class="btn btn-dark" onclick="openCamera('${k}', '${t.label}')">📷 Capture Photo</button>
+            <div id="${k}PhotoStatus" style="font-size:12px;color:#059669;font-weight:700;margin-top:4px;"></div>
+            <img id="${k}Preview" class="preview">
+          </div>
+          <div id="${k}ReasonWrap" class="hidden">
+            <label>Reason</label>
+            <select id="${k}ReasonSelect" onchange="toggleOtherReason('${k}')">${reasonOptionsHtml()}</select>
+            <input id="${k}ReasonOther" class="hidden" style="margin-top:6px;" placeholder="अन्य कारण लिखें...">
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Additional Comment (VLE Note)</label>
+          <input id="${k}Comment" placeholder="Additional comment likhein...">
+        </div>
+        <button type="button" class="btn btn-danger" style="margin-top:10px;" onclick="submitResurveyItem('${k}', ${t.rowNum}, '${t.key}', '${t.label}')">⬆️ Re-Submit ${t.label}</button>
       </div>`;
     }).join("");
-    document.getElementById("mBody").innerHTML = `<div class="grid">${cards}</div><button type="button" class="btn btn-danger" style="margin-top:14px;width:100%;padding:12px;justify-content:center;" onclick="submitReupload(${rowNum})">⬆️ Submit Re-Survey Parameter(s) & Comment</button>`;
-    document.getElementById("modal").classList.remove("hidden");
   }
 
-  function stageReupload(e, label) {
-    const f = e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = ev => {
-      window._reuploadMap[label] = ev.target.result;
-      const el = document.getElementById("re_st_" + label.replace(/\s+/g, "_"));
-      if (el) el.innerText = "✅ Photo ready to upload";
-    };
-    r.readAsDataURL(f);
-  }
+  async function submitResurveyItem(k, rowNum, key, label) {
+    const status = document.getElementById(k + "Status").value;
+    if (!status) { alert("Status select karein."); return; }
+    if (status === "YES" && !photos[k + "Photo"]) { alert("Live photo capture karein."); return; }
+    if (status === "NO" && !getReasonValue(k)) { alert("Reason select karein."); return; }
 
-  async function submitReupload(rowNum) {
-    const comments = {};
-    document.querySelectorAll(".reCmt").forEach(el => {
-      const v = el.value.trim();
-      if (v) comments[el.dataset.label] = v;
-    });
-
-    await fetch(API_URL, {
+    const res = await fetch(API_URL, {
       method: "POST",
       body: JSON.stringify({
-        action: "resubmitRejectedPhotos",
-        rowNum,
-        updates: window._reuploadMap || {},
-        comments
+        action: "resubmitRejectedItem",
+        rowNum, key, label, status,
+        photo: photos[k + "Photo"] || "",
+        reason: getReasonValue(k),
+        comment: document.getElementById(k + "Comment").value.trim()
       })
     });
-    closeModal();
-    loadData();
+    const d = await res.json();
+    if (!d.success) { alert("Error: " + d.error); return; }
+    alert("✅ " + d.message);
+    document.getElementById("wrap_" + k).remove();
   }
 
-  function exportCsv() {
-    if (!surveys.length) return;
-    const rows = [["District", "Block", "GP", "CSC ID", "HO AP", "HO FTTH", "Rejected Items"]];
-    surveys.forEach(s => rows.push([s.dist, s.blk, s.gp, s.csc, s.hoAp, s.hoFt, s.rejItems.map(x => x.label).join("; ")]));
-    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "BharatNet_QC_Summary.csv";
-    a.click();
+  function toggleItemMode(key) {
+    const val = document.getElementById(key + "Status").value;
+    document.getElementById(key + "PhotoWrap").classList.toggle("hidden", val !== "YES");
+    document.getElementById(key + "ReasonWrap").classList.toggle("hidden", val !== "NO");
+  }
+  function toggleOtherReason(key) {
+    const sel = document.getElementById(key + "ReasonSelect").value;
+    document.getElementById(key + "ReasonOther").classList.toggle("hidden", !sel.startsWith("Other"));
+  }
+  function getReasonValue(key) {
+    if (document.getElementById(key + "Status").value !== "NO") return "";
+    const sel = document.getElementById(key + "ReasonSelect").value;
+    if (sel.startsWith("Other")) {
+      const c = document.getElementById(key + "ReasonOther").value.trim();
+      return c ? `Other: ${c}` : sel;
+    }
+    return sel;
   }
 
-  function closeModal() { document.getElementById("modal").classList.add("hidden"); }
+  async function openCamera(key, label) {
+    activeCamKey = key; activeCamLabel = label;
+    document.getElementById("camTitle").innerText = `📷 Live Camera — ${label}`;
+    document.getElementById("camErr").innerText = "";
+    document.getElementById("camModal").classList.remove("hidden");
+    const video = document.getElementById("camVideo");
+    try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: "environment" } }, audio: false }); }
+    catch (_) {
+      try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+      catch (err) { document.getElementById("camErr").innerText = "Camera error: " + err.message; return; }
+    }
+    video.srcObject = camStream;
+  }
+  function captureFrame() {
+    const video = document.getElementById("camVideo");
+    if (!video.videoWidth) return;
+    const scale = Math.min(1, 1024 / video.videoWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const stamp = `${activeCamLabel} | CSC:${document.getElementById("cscId").value} | ${new Date().toLocaleString("en-IN")}`;
+    ctx.fillStyle = "rgba(15,23,42,0.75)";
+    ctx.fillRect(0, canvas.height - 34, canvas.width, 34);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(stamp, 10, canvas.height - 11);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+    photos[activeCamKey + "Photo"] = dataUrl;
+    const prev = document.getElementById(activeCamKey + "Preview");
+    prev.src = dataUrl; prev.style.display = "block";
+    document.getElementById(activeCamKey + "PhotoStatus").innerText = "✅ Photo captured";
+    closeCamera();
+  }
+  function closeCamera() {
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    document.getElementById("camModal").classList.add("hidden");
+  }
+
+  function fetchGps() {
+    if (!navigator.geolocation) { document.getElementById("gpsBadge").innerText = "📍 GPS Unavailable"; return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => { gps.lat = pos.coords.latitude.toFixed(6); gps.lng = pos.coords.longitude.toFixed(6); document.getElementById("gpsBadge").innerText = `📍 ${gps.lat}, ${gps.lng}`; },
+      () => { document.getElementById("gpsBadge").innerText = "📍 GPS Skipped"; },
+      { timeout: 8000 }
+    );
+  }
+  async function fetchMasters() { try { masters = await (await fetch(API_URL + "?action=getMasters")).json(); } catch (_) {} }
+
+  async function verifyCsc() {
+    const cscId = document.getElementById("cscId").value.replace(/[^0-9]/g, "").trim();
+    const msg = document.getElementById("verifyMsg");
+    msg.classList.remove("hidden"); msg.innerText = "Verifying...";
+    const data = await (await fetch(`${API_URL}?action=getVleDetails&cscId=${encodeURIComponent(cscId)}`)).json();
+    if (!data.success) { msg.innerText = data.message; return; }
+    if (!masters.length) await fetchMasters();
+
+    renderRejectedTasks(data.rejectedTasks || []);
+    msg.innerText = `✅ Verified: ${data.vleName} | Pending New GPs: ${data.pendingCount} | Rejected Re-Survey Items: ${(data.rejectedTasks || []).length}`;
+    if (data.allSubmitted) { document.getElementById("surveyForm").classList.add("hidden"); return; }
+
+    document.getElementById("vleName").value = data.vleName || "";
+    document.getElementById("mobileNumber").value = data.vleMobile || "";
+    mappings = data.mappings || [];
+    const dists = [...new Set(mappings.map(m => m.district))];
+    document.getElementById("districtName").innerHTML = dists.map(d => `<option value="${d}">${d}</option>`).join("");
+    onDistrictChange();
+    document.getElementById("surveyForm").classList.remove("hidden");
+  }
+
+  function onDistrictChange() {
+    const d = document.getElementById("districtName").value;
+    document.getElementById("blockName").innerHTML = [...new Set(mappings.filter(m => m.district === d).map(m => m.block))].map(b => `<option value="${b}">${b}</option>`).join("");
+    onBlockChange();
+  }
+  function onBlockChange() {
+    const d = document.getElementById("districtName").value, b = document.getElementById("blockName").value;
+    document.getElementById("gpName").innerHTML = mappings.filter(m => m.district === d && m.block === b).map(m => `<option value="${m.gpName}">${m.gpName}</option>`).join("");
+    onGpChange();
+  }
+  function onGpChange() {
+    const d = document.getElementById("districtName").value, b = document.getElementById("blockName").value, g = document.getElementById("gpName").value;
+    const m = masters.find(x => norm(getField(x, ["DISTRICT", "DISTRICT NAME"])) === norm(d) && norm(getField(x, ["BLOCK", "BLOCK NAME"])) === norm(b) && norm(getField(x, ["GRAMPANCHAYAT NAME", "GP NAME"])) === norm(g)) || {};
+    currentGpMeta = {
+      districtCode: cleanCode(getField(m, ["DISTRICT CODE"])),
+      blockCode: cleanCode(getField(m, ["BLOCK CODE"])),
+      gpCode: cleanCode(getField(m, ["GRAMPANCHAYAT CODE", "GP CODE"])),
+      hoApStatus: getField(m, ["ACCESS POINT STATUS", "HO AP STATUS"]).toUpperCase(),
+      hoFtthStatus: getField(m, ["FTTH STATUS", "HO FTTH STATUS"]).toUpperCase()
+    };
+    document.getElementById("hoInfo").classList.remove("hidden");
+    document.getElementById("hoInfo").innerText = `HO Baseline — AP: ${currentGpMeta.hoApStatus || "N/A"} | FTTH: ${currentGpMeta.hoFtthStatus || "N/A"} | GP Code: ${currentGpMeta.gpCode || "N/A"}`;
+    document.getElementById("apCard").classList.toggle("hidden", currentGpMeta.hoApStatus === "NOT INSTALLED");
+    document.getElementById("ftthCard").classList.toggle("hidden", currentGpMeta.hoFtthStatus === "NOT INSTALLED");
+    for (let i = 1; i <= 5; i++) {
+      const idVal = cleanCode(m[`SUBSCRIBER ID - ${i}`]);
+      const orgVal = String(m[`ORGANISATION - TYPE ${i}`] || "").trim();
+      document.getElementById(`sub${i}Id`).value = idVal;
+      document.getElementById(`sub${i}Org`).value = orgVal;
+      document.getElementById(`box_sub${i}`).classList.toggle("hidden", currentGpMeta.hoFtthStatus === "NOT INSTALLED" || !orgVal);
+    }
+  }
+
+  async function submitSurvey(e) {
+    e.preventDefault();
+    const p = {
+      cscId: document.getElementById("cscId").value.trim(),
+      vleName: document.getElementById("vleName").value.trim(),
+      mobileNumber: document.getElementById("mobileNumber").value.trim(),
+      emailId: document.getElementById("emailId").value.trim(),
+      latitude: gps.lat, longitude: gps.lng,
+      districtName: document.getElementById("districtName").value, districtCode: currentGpMeta.districtCode,
+      blockName: document.getElementById("blockName").value, blockCode: currentGpMeta.blockCode,
+      gpName: document.getElementById("gpName").value, gpCode: currentGpMeta.gpCode,
+      hoApStatus: currentGpMeta.hoApStatus, hoFtthStatus: currentGpMeta.hoFtthStatus,
+      gponStatus: document.getElementById("gponStatus").value, gponPhoto: photos.gponPhoto || "", gponReason: getReasonValue("gpon"),
+      apPoleStatus: document.getElementById("apPoleStatus").value, apPolePhoto: photos.apPolePhoto || "", apPoleReason: getReasonValue("apPole"),
+      apStatus: document.getElementById("apStatus").value, apPhoto: photos.apPhoto || "", apReason: getReasonValue("ap"),
+      solarStatus: document.getElementById("solarStatus").value, solarPhoto: photos.solarPhoto || "", solarReason: getReasonValue("solar"),
+      ip65Status: document.getElementById("ip65Status").value, ip65Photo: photos.ip65Photo || "", ip65Reason: getReasonValue("ip65"),
+      ccuStatus: document.getElementById("ccuStatus").value, ccuPhoto: photos.ccuPhoto || "", ccuReason: getReasonValue("ccu"),
+      batteryStatus: document.getElementById("batteryStatus").value, batteryPhoto: photos.batteryPhoto || "", batteryReason: getReasonValue("battery")
+    };
+    for (let i = 1; i <= 5; i++) {
+      p[`sub${i}Id`] = document.getElementById(`sub${i}Id`).value;
+      p[`sub${i}Org`] = document.getElementById(`sub${i}Org`).value;
+      p[`sub${i}Status`] = document.getElementById(`sub${i}Status`).value;
+      p[`sub${i}Photo`] = photos[`sub${i}Photo`] || "";
+      p[`sub${i}Reason`] = getReasonValue(`sub${i}`);
+    }
+    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(p) });
+    const d = await res.json();
+    if (!d.success) { alert("Error: " + d.error); return; }
+    alert(`✅ Survey Saved Successfully (Row #${d.rowNum})!`);
+    location.reload();
+  }
 </script>
 </body>
 </html>
