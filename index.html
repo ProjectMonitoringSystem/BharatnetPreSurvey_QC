@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BharatNet QC Portal — DM Audit & Re-Survey</title>
+  <title>BharatNet QC Portal — Item-Wise Audit & Re-Survey</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -40,18 +40,18 @@
     .modal-box { background: #fff; width: 100%; max-width: 1040px; max-height: 92vh; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .modal-head { background: #1e1b4b; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 18px; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
-    .box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #f8fafc; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
+    .box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px; background: #f8fafc; }
+    .box.rej-box { border-color: #fb7185; background: #fff1f2; }
     .box img { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-top: 6px; background: #e2e8f0; }
-    .dm-panel { margin-top: 16px; padding: 14px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .dm-panel input, .dm-panel select { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 7px; font-size: 13px; background: #fff; }
+    .cmt-input { width: 100%; margin-top: 7px; padding: 7px 9px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12.5px; }
   </style>
 </head>
 <body>
 <div class="topbar">
   <div>
     <h2 style="margin:0;font-size:19px;">📋 BharatNet QC Portal</h2>
-    <div style="font-size:12px;color:#c7d2fe;">DM Audit • IP65 BOX • Photo QC • Rejected Re-Survey Queue</div>
+    <div style="font-size:12px;color:#c7d2fe;">Parameter-Wise QC • Only Rejected Parameter Re-Survey • Additional Comment</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <a href="photo-qc.html" class="btn btn-success">📸 Photo QC Page</a>
@@ -63,12 +63,6 @@
 <div class="container">
   <div class="filters">
     <select id="fDist" onchange="renderAll()"><option value="">All Districts</option></select>
-    <select id="fQc" onchange="renderAll()">
-      <option value="">All QC Status</option>
-      <option value="Pending QC">Pending QC</option>
-      <option value="Verified">Verified</option>
-      <option value="Rejected">Rejected</option>
-    </select>
     <input id="fSearch" oninput="renderAll()" placeholder="Search GP / Block / CSC ID..." style="min-width:250px;">
   </div>
 
@@ -82,13 +76,13 @@
   <div class="tabs">
     <button class="tab active" id="t_district" onclick="setTab('district')">🗺️ District Summary</button>
     <button class="tab" id="t_surveys" onclick="setTab('surveys')">📋 Submitted Surveys</button>
-    <button class="tab" id="t_rejected" onclick="setTab('rejected')">❌ Rejected Re-Survey Queue</button>
+    <button class="tab" id="t_rejected" onclick="setTab('rejected')">❌ Rejected Parameter Re-Survey</button>
     <button class="tab" id="t_pending" onclick="setTab('pending')">⏳ Pending GPs</button>
   </div>
 
   <div id="v_district" class="card"><div class="wrap"><table><thead><tr><th>District</th><th>Total</th><th>Submitted</th><th>Pending</th><th>Completion</th><th>Rejected Items</th></tr></thead><tbody id="tbDistrict"></tbody></table></div></div>
-  <div id="v_surveys" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / Block</th><th>GP</th><th>CSC ID</th><th>HO AP / FTTH</th><th>QC Status</th><th>Action</th></tr></thead><tbody id="tbSurveys"></tbody></table></div></div>
-  <div id="v_rejected" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / GP</th><th>CSC ID</th><th>Rejected Items</th><th>Action</th></tr></thead><tbody id="tbRejected"></tbody></table></div></div>
+  <div id="v_surveys" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / Block</th><th>GP</th><th>CSC ID</th><th>HO AP / FTTH</th><th>Rejected Items</th><th>Action</th></tr></thead><tbody id="tbSurveys"></tbody></table></div></div>
+  <div id="v_rejected" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / GP</th><th>CSC ID</th><th>Rejected Parameter(s)</th><th>Action</th></tr></thead><tbody id="tbRejected"></tbody></table></div></div>
   <div id="v_pending" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District</th><th>Block</th><th>GP</th><th>Mapped VLE</th></tr></thead><tbody id="tbPending"></tbody></table></div></div>
 </div>
 
@@ -104,18 +98,18 @@
   let masters = [], responses = [], vleMap = {}, surveys = [], rejectedQueue = [], pendingList = [];
 
   const ITEMS = [
-    { label: "GPON",     s: "GPON Status",     p: "GPON Photo Link",     r: "GPON Reason",     qc: "GPON Photo QC" },
-    { label: "AP Pole",  s: "AP Pole Status",  p: "AP Pole Photo Link",  r: "AP Pole Reason",  qc: "AP Pole Photo QC" },
-    { label: "AP",       s: "AP Status",       p: "AP Photo Link",       r: "AP Reason",       qc: "AP Photo QC" },
-    { label: "Solar",    s: "Solar Status",    p: "Solar Photo Link",    r: "Solar Reason",    qc: "Solar Photo QC" },
-    { label: "IP65 BOX", s: "IP65 BOX Status", p: "IP65 BOX Photo Link", r: "IP65 BOX Reason", qc: "IP65 BOX Photo QC" },
-    { label: "CCU",      s: "CCU Status",      p: "CCU Photo Link",      r: "CCU Reason",      qc: "CCU Photo QC" },
-    { label: "Battery",  s: "Battery Status",  p: "Battery Photo Link",  r: "Battery Reason",  qc: "Battery Photo QC" },
-    { label: "Sub 1",    s: "Sub 1 Status",    p: "Sub 1 Photo Link",    r: "Sub 1 Reason",    qc: "Sub 1 Photo QC" },
-    { label: "Sub 2",    s: "Sub 2 Status",    p: "Sub 2 Photo Link",    r: "Sub 2 Reason",    qc: "Sub 2 Photo QC" },
-    { label: "Sub 3",    s: "Sub 3 Status",    p: "Sub 3 Photo Link",    r: "Sub 3 Reason",    qc: "Sub 3 Photo QC" },
-    { label: "Sub 4",    s: "Sub 4 Status",    p: "Sub 4 Photo Link",    r: "Sub 4 Reason",    qc: "Sub 4 Photo QC" },
-    { label: "Sub 5",    s: "Sub 5 Status",    p: "Sub 5 Photo Link",    r: "Sub 5 Reason",    qc: "Sub 5 Photo QC" }
+    { label: "GPON",     s: "GPON Status",     p: "GPON Photo Link",     r: "GPON Reason",     qc: "GPON Photo QC",     cmt: "GPON Re-Survey Comment" },
+    { label: "AP Pole",  s: "AP Pole Status",  p: "AP Pole Photo Link",  r: "AP Pole Reason",  qc: "AP Pole Photo QC",  cmt: "AP Pole Re-Survey Comment" },
+    { label: "AP",       s: "AP Status",       p: "AP Photo Link",       r: "AP Reason",       qc: "AP Photo QC",       cmt: "AP Re-Survey Comment" },
+    { label: "Solar",    s: "Solar Status",    p: "Solar Photo Link",    r: "Solar Reason",    qc: "Solar Photo QC",    cmt: "Solar Re-Survey Comment" },
+    { label: "IP65 BOX", s: "IP65 BOX Status", p: "IP65 BOX Photo Link", r: "IP65 BOX Reason", qc: "IP65 BOX Photo QC", cmt: "IP65 BOX Re-Survey Comment" },
+    { label: "CCU",      s: "CCU Status",      p: "CCU Photo Link",      r: "CCU Reason",      qc: "CCU Photo QC",      cmt: "CCU Re-Survey Comment" },
+    { label: "Battery",  s: "Battery Status",  p: "Battery Photo Link",  r: "Battery Reason",  qc: "Battery Photo QC",  cmt: "Battery Re-Survey Comment" },
+    { label: "Sub 1",    s: "Sub 1 Status",    p: "Sub 1 Photo Link",    r: "Sub 1 Reason",    qc: "Sub 1 Photo QC",    cmt: "Sub 1 Re-Survey Comment" },
+    { label: "Sub 2",    s: "Sub 2 Status",    p: "Sub 2 Photo Link",    r: "Sub 2 Reason",    qc: "Sub 2 Photo QC",    cmt: "Sub 2 Re-Survey Comment" },
+    { label: "Sub 3",    s: "Sub 3 Status",    p: "Sub 3 Photo Link",    r: "Sub 3 Reason",    qc: "Sub 3 Photo QC",    cmt: "Sub 3 Re-Survey Comment" },
+    { label: "Sub 4",    s: "Sub 4 Status",    p: "Sub 4 Photo Link",    r: "Sub 4 Reason",    qc: "Sub 4 Photo QC",    cmt: "Sub 4 Re-Survey Comment" },
+    { label: "Sub 5",    s: "Sub 5 Status",    p: "Sub 5 Photo Link",    r: "Sub 5 Reason",    qc: "Sub 5 Photo QC",    cmt: "Sub 5 Re-Survey Comment" }
   ];
 
   const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -156,9 +150,6 @@
         rowNum: r._rowNum, dist, blk, gp, csc,
         hoAp: getVal(r, "HO AP Status") || "-",
         hoFt: getVal(r, "HO FTTH Status") || "-",
-        qcStatus: String(getVal(r, "DM QC Status") || "Pending QC").trim(),
-        qcRemarks: String(getVal(r, "DM QC Remarks") || "").trim(),
-        verifiedBy: String(getVal(r, "DM Verified By") || "").trim(),
         rejItems, raw: r
       };
       surveys.push(rec);
@@ -186,11 +177,9 @@
   function renderAll() {
     const fd = norm(document.getElementById("fDist").value);
     const fq = norm(document.getElementById("fSearch").value);
-    const fqc = document.getElementById("fQc").value;
-
     const match = (d, b, g, c) => (!fd || norm(d) === fd) && (!fq || `${d} ${b} ${g} ${c}`.toLowerCase().includes(fq));
 
-    const fSur = surveys.filter(s => match(s.dist, s.blk, s.gp, s.csc) && (!fqc || s.qcStatus === fqc));
+    const fSur = surveys.filter(s => match(s.dist, s.blk, s.gp, s.csc));
     const fRej = rejectedQueue.filter(s => match(s.dist, s.blk, s.gp, s.csc));
     const fPen = pendingList.filter(m => match(getVal(m, "DISTRICT"), getVal(m, "BLOCK"), getVal(m, "GRAMPANCHAYAT NAME"), ""));
 
@@ -217,13 +206,12 @@
       return `<tr><td><strong>${d}</strong></td><td>${v.total}</td><td>${v.sub}</td><td>${v.total - v.sub}</td><td>${pct}</td><td><span class="badge ${v.rej ? 'b-no' : 'b-ok'}">${v.rej}</span></td></tr>`;
     }).join("");
 
-    document.getElementById("tbSurveys").innerHTML = fSur.map((s, i) => {
-      const cls = s.qcStatus === "Verified" ? "b-ok" : (s.qcStatus === "Rejected" ? "b-no" : "b-pend");
-      return `<tr><td>${i+1}</td><td>${s.dist} / ${s.blk}</td><td><strong>${s.gp}</strong></td><td>${s.csc}</td><td>AP:${s.hoAp} | FTTH:${s.hoFt}</td><td><span class="badge ${cls}">${s.qcStatus}</span></td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">Inspect</button></td></tr>`;
-    }).join("");
+    document.getElementById("tbSurveys").innerHTML = fSur.map((s, i) =>
+      `<tr><td>${i+1}</td><td>${s.dist} / ${s.blk}</td><td><strong>${s.gp}</strong></td><td>${s.csc}</td><td>AP:${s.hoAp} | FTTH:${s.hoFt}</td><td>${s.rejItems.length ? `<span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span>` : `<span class="badge b-ok">All OK</span>`}</td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">Inspect</button></td></tr>`
+    ).join("");
 
     document.getElementById("tbRejected").innerHTML = fRej.map((s, i) =>
-      `<tr><td>${i+1}</td><td>${s.dist} → <strong>${s.gp}</strong></td><td>${s.csc}</td><td><span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span></td><td><button type="button" class="btn btn-danger" onclick="openResubmit(${s.rowNum})">Re-Upload Photos</button></td></tr>`
+      `<tr><td>${i+1}</td><td>${s.dist} → <strong>${s.gp}</strong></td><td>${s.csc}</td><td><span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span></td><td><button type="button" class="btn btn-danger" onclick="openResubmit(${s.rowNum})">Re-Survey Rejected Only</button></td></tr>`
     ).join("");
 
     document.getElementById("tbPending").innerHTML = fPen.map((m, i) => {
@@ -236,7 +224,7 @@
   function openInspect(rowNum) {
     const s = surveys.find(x => x.rowNum === rowNum);
     if (!s) return;
-    document.getElementById("mTitle").innerText = `QC Audit: ${s.gp} (${s.dist} / ${s.blk}) — CSC ${s.csc}`;
+    document.getElementById("mTitle").innerText = `Parameter QC: ${s.gp} (${s.dist} / ${s.blk}) — CSC ${s.csc}`;
 
     const cards = ITEMS.map(it => {
       const st = String(getVal(s.raw, it.s) || "").toUpperCase();
@@ -244,56 +232,38 @@
       const url = getVal(s.raw, it.p);
       const reason = getVal(s.raw, it.r);
       const qc = String(getVal(s.raw, it.qc) || "Pending").trim();
-      return `<div class="box">
+      const cmt = String(getVal(s.raw, it.cmt) || "").trim();
+      return `<div class="box ${qc === 'Rejected' ? 'rej-box' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${it.label}</strong><span class="badge ${st==='YES'?'b-ok':'b-no'}">${st}</span></div>
         ${st === "YES"
           ? (url ? `<a href="${url}" target="_blank"><img src="${thumb(url)}"></a>` : `<div style="font-size:12px;color:#64748b;margin-top:8px;">No Photo Link</div>`)
           : `<div style="font-size:12px;color:#991b1b;margin-top:8px;">Reason: ${reason || "-"}</div>`}
-        <select class="qcSel" data-col="${it.qc}" data-label="${it.label}" style="width:100%;margin-top:8px;padding:7px;border-radius:6px;">
+        <select class="qcSel" data-col="${it.qc}" style="width:100%;margin-top:8px;padding:7px;border-radius:6px;">
           <option ${qc==="Pending"?"selected":""}>Pending</option>
           <option ${qc==="Approved"?"selected":""}>Approved</option>
           <option ${qc==="Rejected"?"selected":""}>Rejected</option>
         </select>
+        <input class="cmt-input qcCmt" data-col="${it.cmt}" value="${cmt.replace(/"/g, '&quot;')}" placeholder="Additional comment (optional / if Rejected)...">
       </div>`;
     }).filter(Boolean).join("");
 
     document.getElementById("mBody").innerHTML = `
       <div class="grid">${cards || "<p>No active equipment items.</p>"}</div>
-      <div class="dm-panel">
-        <div><label style="font-size:11px;font-weight:700;">DM QC Status</label>
-          <select id="dmStatus"><option ${s.qcStatus==="Pending QC"?"selected":""}>Pending QC</option><option ${s.qcStatus==="Verified"?"selected":""}>Verified</option><option ${s.qcStatus==="Rejected"?"selected":""}>Rejected</option></select>
-        </div>
-        <div><label style="font-size:11px;font-weight:700;">Verified By</label><input id="dmBy" value="${s.verifiedBy || "District Manager"}"></div>
-        <div><label style="font-size:11px;font-weight:700;">DM Remarks</label><input id="dmRemark" value="${s.qcRemarks}" placeholder="Remarks..."></div>
-      </div>
-      <div style="display:flex;gap:10px;margin-top:14px;">
-        <button type="button" class="btn btn-success" style="flex:1;" onclick="saveAllQc(${rowNum})">💾 Save Photo QC & DM Status</button>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn btn-success" style="width:100%;padding:12px;justify-content:center;" onclick="saveItemQc(${rowNum})">💾 Save Parameter-Wise QC & Comments</button>
       </div>`;
     document.getElementById("modal").classList.remove("hidden");
   }
 
-  async function saveAllQc(rowNum) {
+  async function saveItemQc(rowNum) {
     const itemQcMap = {};
-    const itemQcList = [];
-    document.querySelectorAll(".qcSel").forEach(el => {
-      itemQcMap[el.dataset.col] = el.value;
-      itemQcList.push({ label: el.dataset.label, qcStatus: el.value, qcRemark: "" });
-    });
+    const itemCommentMap = {};
+    document.querySelectorAll(".qcSel").forEach(el => itemQcMap[el.dataset.col] = el.value);
+    document.querySelectorAll(".qcCmt").forEach(el => itemCommentMap[el.dataset.col] = el.value.trim());
 
     await fetch(API_URL, {
       method: "POST",
-      body: JSON.stringify({ action: "savePhotoQcRow", rowNum, itemQcMap })
-    });
-    await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "saveQcStatus",
-        rowNum,
-        qcStatus: document.getElementById("dmStatus").value,
-        verifiedBy: document.getElementById("dmBy").value.trim(),
-        qcRemarks: document.getElementById("dmRemark").value.trim(),
-        itemQcList
-      })
+      body: JSON.stringify({ action: "savePhotoQcRow", rowNum, itemQcMap, itemCommentMap })
     });
     closeModal();
     loadData();
@@ -302,15 +272,20 @@
   function openResubmit(rowNum) {
     const s = rejectedQueue.find(x => x.rowNum === rowNum);
     if (!s) return;
-    document.getElementById("mTitle").innerText = `Re-Upload Rejected Photos: ${s.gp}`;
+    document.getElementById("mTitle").innerText = `Re-Survey Rejected Parameter(s): ${s.gp}`;
     window._reuploadMap = {};
-    const cards = s.rejItems.map(it => `
-      <div class="box">
+    const cards = s.rejItems.map(it => {
+      const prevCmt = String(getVal(s.raw, it.cmt) || "").trim();
+      const safeId = it.label.replace(/\s+/g, "_");
+      return `<div class="box rej-box">
         <strong>${it.label} (Rejected)</strong>
+        ${prevCmt ? `<div style="font-size:12px;color:#9f1239;margin-top:4px;">Prev Comment: ${prevCmt}</div>` : ""}
         <input type="file" accept="image/*" capture="environment" onchange="stageReupload(event, '${it.label}')" style="margin-top:8px;">
-        <div id="re_st_${it.label.replace(/\s+/g,'_')}" style="font-size:12px;color:#059669;margin-top:6px;"></div>
-      </div>`).join("");
-    document.getElementById("mBody").innerHTML = `<div class="grid">${cards}</div><button type="button" class="btn btn-danger" style="margin-top:14px;width:100%;" onclick="submitReupload(${rowNum})">⬆️ Submit Re-Survey Photos</button>`;
+        <div id="re_st_${safeId}" style="font-size:12px;color:#059669;margin-top:5px;"></div>
+        <input class="cmt-input reCmt" data-label="${it.label}" placeholder="Additional comment for re-survey...">
+      </div>`;
+    }).join("");
+    document.getElementById("mBody").innerHTML = `<div class="grid">${cards}</div><button type="button" class="btn btn-danger" style="margin-top:14px;width:100%;padding:12px;justify-content:center;" onclick="submitReupload(${rowNum})">⬆️ Submit Re-Survey Parameter(s) & Comment</button>`;
     document.getElementById("modal").classList.remove("hidden");
   }
 
@@ -321,15 +296,26 @@
     r.onload = ev => {
       window._reuploadMap[label] = ev.target.result;
       const el = document.getElementById("re_st_" + label.replace(/\s+/g, "_"));
-      if (el) el.innerText = "✅ Ready to upload";
+      if (el) el.innerText = "✅ Photo ready to upload";
     };
     r.readAsDataURL(f);
   }
 
   async function submitReupload(rowNum) {
+    const comments = {};
+    document.querySelectorAll(".reCmt").forEach(el => {
+      const v = el.value.trim();
+      if (v) comments[el.dataset.label] = v;
+    });
+
     await fetch(API_URL, {
       method: "POST",
-      body: JSON.stringify({ action: "resubmitRejectedPhotos", rowNum, updates: window._reuploadMap || {} })
+      body: JSON.stringify({
+        action: "resubmitRejectedPhotos",
+        rowNum,
+        updates: window._reuploadMap || {},
+        comments
+      })
     });
     closeModal();
     loadData();
@@ -337,8 +323,8 @@
 
   function exportCsv() {
     if (!surveys.length) return;
-    const rows = [["District", "Block", "GP", "CSC ID", "HO AP", "HO FTTH", "DM QC Status", "Rejected Items"]];
-    surveys.forEach(s => rows.push([s.dist, s.blk, s.gp, s.csc, s.hoAp, s.hoFt, s.qcStatus, s.rejItems.map(x => x.label).join("; ")]));
+    const rows = [["District", "Block", "GP", "CSC ID", "HO AP", "HO FTTH", "Rejected Items"]];
+    surveys.forEach(s => rows.push([s.dist, s.blk, s.gp, s.csc, s.hoAp, s.hoFt, s.rejItems.map(x => x.label).join("; ")]));
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
