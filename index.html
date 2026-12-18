@@ -30,16 +30,17 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { background: #f8fafc; padding: 10px 12px; text-align: left; border-bottom: 1.5px solid #e2e8f0; position: sticky; top: 0; z-index: 2; }
     td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-block; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; display: inline-block; margin: 2px 3px 2px 0; }
     .b-ok { background: #dcfce7; color: #065f46; }
     .b-no { background: #ffe4e6; color: #be123c; }
     .b-pend { background: #fef3c7; color: #92400e; }
+    .type-pill { font-size: 10.5px; background: #e0e7ff; color: #1e1b4b; padding: 2px 6px; border-radius: 4px; font-weight: 800; display: inline-block; margin-bottom: 4px; }
     .hidden { display: none !important; }
     .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
-    .modal-box { background: #fff; width: 100%; max-width: 1040px; max-height: 92vh; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-box { background: #fff; width: 100%; max-width: 1080px; max-height: 92vh; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .modal-head { background: #1e1b4b; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 18px; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
     .box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #f8fafc; }
     .box img { width: 100%; height: 155px; object-fit: cover; border-radius: 8px; margin-top: 6px; background: #e2e8f0; }
   </style>
@@ -48,7 +49,7 @@
 <div class="topbar">
   <div>
     <h2 style="margin:0;font-size:19px;">📋 BharatNet QC Portal</h2>
-    <div style="font-size:12px;color:#c7d2fe;">Item-wise QC • Reject Comment sent directly to VLE Re-Survey</div>
+    <div style="font-size:12px;color:#c7d2fe;">Item-wise QC • Survey Type & Organisation Name • Reject Comment sent to VLE Re-Survey</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <a href="photo-qc.html" class="btn btn-success">📸 Photo QC Page</a>
@@ -79,7 +80,7 @@
 
   <div id="v_district" class="card"><div class="wrap"><table><thead><tr><th>District</th><th>Total</th><th>Submitted</th><th>Pending</th><th>Completion</th><th>Rejected Items</th></tr></thead><tbody id="tbDistrict"></tbody></table></div></div>
   <div id="v_surveys" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / Block</th><th>GP</th><th>CSC ID</th><th>HO AP / FTTH</th><th>Rejected Items</th><th>Action</th></tr></thead><tbody id="tbSurveys"></tbody></table></div></div>
-  <div id="v_rejected" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / GP</th><th>CSC ID</th><th>Rejected Parameters (Sent to VLE)</th><th>Action</th></tr></thead><tbody id="tbRejected"></tbody></table></div></div>
+  <div id="v_rejected" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District / GP</th><th>CSC ID</th><th>Rejected Parameters (Org & Survey Type)</th><th>Action</th></tr></thead><tbody id="tbRejected"></tbody></table></div></div>
   <div id="v_pending" class="card hidden"><div class="wrap"><table><thead><tr><th>#</th><th>District</th><th>Block</th><th>GP</th><th>Mapped VLE</th></tr></thead><tbody id="tbPending"></tbody></table></div></div>
 </div>
 
@@ -92,7 +93,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw0JETvro-L-dN_eUDyuUQavxOA7lr4WtIhqjZbzpXbVH3kN73Gc8-0MX37gVz89F2Hag/exec";
-  let masters = [], responses = [], vleMap = {}, surveys = [], rejectedQueue = [], pendingList = [];
+  let masters = [], responses = [], vleMap = {}, masterByKey = {}, surveys = [], rejectedQueue = [], pendingList = [];
 
   const ITEMS = [
     { label: "GPON",     s: "GPON Status",     p: "GPON Photo Link",     r: "GPON Reason",     qc: "GPON Photo QC" },
@@ -110,6 +111,7 @@
   ];
 
   const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+  const cleanCode = v => { const s = String(v || "").trim(); return s.endsWith(".0") ? s.slice(0, -2) : s; };
   const getVal = (r, k) => {
     const t = norm(k);
     for (let x in r) if (norm(x) === t) return r[x];
@@ -122,6 +124,28 @@
     return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : u;
   };
 
+  function getItemMeta(it, rawRow, dist, blk, gp) {
+    const sectionTag = it.label === "GPON"
+      ? "GPON Survey"
+      : it.label.startsWith("Sub ")
+        ? "FTTH Subscriber Survey"
+        : "Access Point Survey";
+
+    let subOrg = "";
+    let subId = "";
+    if (it.label.startsWith("Sub ")) {
+      const idx = it.label.replace("Sub ", "");
+      const mRow = masterByKey[`${norm(dist)}|${norm(blk)}|${norm(gp)}`] || {};
+      subOrg = String(getVal(rawRow, `${it.label} Org`) || mRow[`ORGANISATION - TYPE ${idx}`] || "").trim();
+      subId  = cleanCode(getVal(rawRow, `${it.label} ID`) || mRow[`SUBSCRIBER ID - ${idx}`] || "");
+    }
+    const cardTitle = subOrg
+      ? `${it.label} — ${subOrg}${subId ? ` (ID: ${subId})` : ""}`
+      : it.label;
+
+    return { sectionTag, subOrg, subId, cardTitle };
+  }
+
   window.onload = loadData;
 
   async function loadData() {
@@ -130,6 +154,14 @@
     masters = d.masters || [];
     responses = d.responses || [];
     vleMap = d.vleMap || {};
+
+    masterByKey = {};
+    masters.forEach(m => {
+      const md = String(getVal(m, "DISTRICT") || "").trim();
+      const mb = String(getVal(m, "BLOCK") || "").trim();
+      const mg = String(getVal(m, "GRAMPANCHAYAT NAME") || "").trim();
+      if (md && mb && mg) masterByKey[`${norm(md)}|${norm(mb)}|${norm(mg)}`] = m;
+    });
 
     const subKeys = new Set();
     surveys = [];
@@ -209,9 +241,13 @@
       `<tr><td>${i+1}</td><td>${s.dist} / ${s.blk}</td><td><strong>${s.gp}</strong></td><td>${s.csc}</td><td>AP:${s.hoAp} | FTTH:${s.hoFt}</td><td><span class="badge ${s.rejItems.length ? 'b-no' : 'b-ok'}">${s.rejItems.length}</span></td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">Inspect</button></td></tr>`
     ).join("");
 
-    document.getElementById("tbRejected").innerHTML = fRej.map((s, i) =>
-      `<tr><td>${i+1}</td><td>${s.dist} → <strong>${s.gp}</strong></td><td>${s.csc}</td><td><span class="badge b-no">${s.rejItems.map(x => x.label).join(", ")}</span></td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">View / Edit QC</button></td></tr>`
-    ).join("");
+    document.getElementById("tbRejected").innerHTML = fRej.map((s, i) => {
+      const badges = s.rejItems.map(it => {
+        const meta = getItemMeta(it, s.raw, s.dist, s.blk, s.gp);
+        return `<span class="badge b-no">${meta.cardTitle}</span>`;
+      }).join(" ");
+      return `<tr><td>${i+1}</td><td>${s.dist} → <strong>${s.gp}</strong></td><td>${s.csc}</td><td>${badges}</td><td><button type="button" class="btn btn-primary" onclick="openInspect(${s.rowNum})">View / Edit QC</button></td></tr>`;
+    }).join("");
 
     document.getElementById("tbPending").innerHTML = fPen.map((m, i) => {
       const d = getVal(m, "DISTRICT"), b = getVal(m, "BLOCK"), g = getVal(m, "GRAMPANCHAYAT NAME");
@@ -232,8 +268,16 @@
       const reason = getVal(s.raw, it.r);
       const qc = String(getVal(s.raw, it.qc) || "Pending").trim();
       const cmt = s.qcComments[it.qc] || "";
+      const meta = getItemMeta(it, s.raw, s.dist, s.blk, s.gp);
+
       return `<div class="box">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${it.label}</strong><span class="badge ${st==='YES'?'b-ok':'b-no'}">${st}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+          <div>
+            <span class="type-pill">${meta.sectionTag}</span><br>
+            <strong>${meta.cardTitle}</strong>
+          </div>
+          <span class="badge ${st==='YES'?'b-ok':'b-no'}">${st}</span>
+        </div>
         ${st === "YES"
           ? (url ? `<a href="${url}" target="_blank"><img src="${thumb(url)}"></a>` : `<div style="font-size:12px;color:#64748b;margin-top:8px;">No Photo Link</div>`)
           : `<div style="font-size:12px;color:#991b1b;margin-top:8px;">Reason: ${reason || "-"}</div>`}
@@ -276,7 +320,10 @@
   function exportCsv() {
     if (!surveys.length) return;
     const rows = [["District", "Block", "GP", "CSC ID", "HO AP", "HO FTTH", "Rejected Items"]];
-    surveys.forEach(s => rows.push([s.dist, s.blk, s.gp, s.csc, s.hoAp, s.hoFt, s.rejItems.map(x => x.label).join("; ")]));
+    surveys.forEach(s => {
+      const rejText = s.rejItems.map(it => getItemMeta(it, s.raw, s.dist, s.blk, s.gp).cardTitle).join("; ");
+      rows.push([s.dist, s.blk, s.gp, s.csc, s.hoAp, s.hoFt, rejText]);
+    });
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
